@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>(주)에이블 디지털 헬스 개인 건강 정보 리스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #eef5f3;
+    --bg-grid: #e2edea;
+    --surface: #ffffff;
+    --ink: #10242a;
+    --muted: #5c7079;
+    --line: #d9e6e2;
+    --teal: #128a77;
+    --teal-deep: #0b5f52;
+    --teal-soft: #e4f4f0;
+    --coral: #ff6a52;
+    --coral-soft: #ffe8e2;
+    --blue: #3b82f6;
+    --blue-deep: #1d4ed8;
+    --blue-soft: #dbeafe;
+    --amber: #e8a13a;
+    --radius: 14px;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background:
+      linear-gradient(180deg, var(--bg) 0%, #f6faf9 420px, #f6faf9 100%);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  /* ---------- HEADER / MONITOR STRIP ---------- */
+  .monitor{
+    position: relative;
+    background: linear-gradient(155deg, #0d2b28 0%, #0f3a34 55%, #0b2624 100%);
+    border-radius: var(--radius);
+    padding: 26px 28px 22px;
+    color: #eafaf5;
+    overflow: hidden;
+    box-shadow: 0 18px 40px -18px rgba(10,50,45,0.55);
+  }
+  .monitor::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events:none;
+  }
+  .monitor-top{
+    position:relative;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-mark{
+    width:34px; height:34px;
+    border-radius:9px;
+    background: linear-gradient(135deg, var(--blue), #6ea8ff);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    color:#0d2b28;
+    font-size:16px;
+    flex-shrink:0;
+  }
+  .brand-name{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color: #9fd8cb;
+    text-transform: uppercase;
+  }
+  .brand-sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color: rgba(234,250,245,0.55);
+    margin-top:2px;
+  }
+  .status-chip{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:#9fd8cb;
+    background: rgba(255,255,255,0.06);
+    border:1px solid rgba(159,216,203,0.25);
+    padding:6px 12px;
+    border-radius:999px;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 0 rgba(59,130,246,0.6);
+    animation: dotPulse 1.3s infinite;
+  }
+  @keyframes dotPulse{
+    0%{ box-shadow: 0 0 0 0 rgba(59,130,246,0.55); }
+    70%{ box-shadow: 0 0 0 7px rgba(59,130,246,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(59,130,246,0); }
+  }
+
+  .title-row{
+    position:relative;
+    margin-top: 22px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    color: rgba(234,250,245,0.5);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: clamp(24px, 4.4vw, 34px);
+    margin:0;
+    line-height:1.25;
+    letter-spacing:-0.01em;
+  }
+  h1 span{ color: var(--blue); }
+
+  .ecg{
+    position:relative;
+    margin-top:20px;
+    height:52px;
+    overflow:hidden;
+  }
+  .ecg svg{ width: 200%; height:100%; display:block; animation: ecgMove 6s linear infinite; }
+  @keyframes ecgMove{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  /* ---------- ID CARD (학교/학번/이름) ---------- */
+  .idcard{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:1px;
+    background: var(--line);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    overflow:hidden;
+    margin-top:18px;
+  }
+  .idcard label{
+    display:block;
+    background: var(--surface);
+    padding: 12px 16px 10px;
+  }
+  .idcard .cap{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color: var(--muted);
+    margin-bottom:6px;
+  }
+  .idcard input{
+    width:100%;
+    border:none;
+    outline:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    color: var(--ink);
+    background:transparent;
+    padding:2px 0;
+  }
+  .idcard input::placeholder{ color:#b9c8c5; font-weight:500; }
+
+  /* ---------- SECTION CARDS ---------- */
+  .section{
+    background: var(--surface);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    margin-top: 20px;
+    overflow:hidden;
+  }
+  .section-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 16px 20px;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(180deg, #fbfffe 0%, #f6fbf9 100%);
+  }
+  .section-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    font-weight:600;
+    color: var(--teal-deep);
+    background: var(--teal-soft);
+    border-radius:999px;
+    width:24px; height:24px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16.5px;
+    color: var(--ink);
+  }
+  .section-desc{
+    margin-left:auto;
+    font-size:12px;
+    color: var(--muted);
+    font-family:'JetBrains Mono', monospace;
+  }
+  .section-body{ padding: 18px 20px 22px; }
+
+  /* prompt list */
+  .prompt-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .prompt-row:last-child{ margin-bottom:0; }
+  .prompt-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color: var(--muted);
+    width:20px;
+    text-align:right;
+    flex-shrink:0;
+  }
+  .prompt-row input{
+    flex:1;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    padding:8px 2px;
+    font-size:14.5px;
+    color: var(--ink);
+    outline:none;
+    background:transparent;
+    transition: border-color .15s ease;
+  }
+  .prompt-row input:focus{ border-color: var(--teal); }
+  .prompt-row input::placeholder{ color:#b9c8c5; }
+
+  /* measurement grid */
+  .measure-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+  }
+  .measure-group-label{
+    grid-column: 1 / -1;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: var(--teal-deep);
+    margin: 6px 0 2px;
+  }
+  .measure-group-label:first-child{ margin-top:0; }
+  .measure-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 9px 12px;
+    background: #fcfffe;
+  }
+  .measure-item .m-name{
+    font-size:13.5px;
+    color: var(--ink);
+    font-weight:500;
+  }
+  .measure-item .m-input-wrap{
+    display:flex; align-items:center; gap:6px;
+    flex-shrink:0;
+  }
+  .measure-item input[type="text"], .measure-item input[type="number"]{
+    width: 64px;
+    text-align:right;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    outline:none;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    font-weight:600;
+    color: var(--teal-deep);
+    padding:3px 2px;
+    background:transparent;
+  }
+  .measure-item input:focus{ border-color: var(--coral); }
+  .m-unit{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color: var(--muted);
+    background: var(--teal-soft);
+    border-radius:6px;
+    padding:2px 6px;
+    min-width: 30px;
+    text-align:center;
+  }
+
+  .measure-stack{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  /* stopwatch widget */
+  .stopwatch-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    border:1px dashed var(--blue);
+    background: var(--blue-soft);
+    border-radius:10px;
+    padding: 9px 12px;
+  }
+  .sw-label{
+    font-size:13.5px;
+    font-weight:500;
+    color: var(--blue-deep);
+    flex-shrink:0;
+  }
+  .sw-readout{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13.5px;
+    font-weight:600;
+    color: var(--blue-deep);
+    letter-spacing:0.01em;
+  }
+  .sw-buttons{
+    display:flex;
+    gap:4px;
+  }
+  .sw-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    font-weight:600;
+    border-radius:6px;
+    padding:6px 10px;
+    cursor:pointer;
+    border:1.5px solid var(--blue);
+    background:#fff;
+    color: var(--blue-deep);
+    transition: all .12s ease;
+  }
+  .sw-btn:hover{ transform: translateY(-1px); }
+  .sw-btn.sw-start{ background: var(--blue); color:#fff; }
+  .sw-btn.sw-start.running{ background: var(--coral); border-color: var(--coral); }
+  .sw-btn.sw-apply{ background: var(--blue-deep); color:#fff; border-color: var(--blue-deep); }
+
+  /* self-check scales */
+  .scale-block{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .scale-block:last-child{ margin-bottom:0; }
+  .scale-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:10px;
+  }
+  .scale-name{ font-weight:600; font-size:14px; }
+  .scale-range{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color: var(--muted);
+  }
+  .scale-buttons{
+    display:flex;
+    gap:8px;
+  }
+  .scale-btn{
+    flex:1;
+    border:1.5px solid var(--line);
+    background:#fff;
+    border-radius:8px;
+    padding:8px 0;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:13px;
+    color: var(--muted);
+    cursor:pointer;
+    transition: all .12s ease;
+  }
+  .scale-btn:hover{ border-color: var(--teal); color:var(--teal-deep); }
+  .scale-btn.active{
+    background: var(--teal);
+    border-color: var(--teal);
+    color:#fff;
+  }
+  .time-inline{
+    display:flex; align-items:center; gap:10px; margin-top: 4px;
+  }
+  .time-inline input{
+    width:70px;
+    border:none;
+    border-bottom:1.5px solid var(--line);
+    outline:none;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600;
+    font-size:14px;
+    color: var(--teal-deep);
+    padding:4px 2px;
+    text-align:right;
+  }
+  .time-inline input:focus{ border-color: var(--coral); }
+  .time-inline .m-unit{ font-size:11.5px; }
+
+  /* AI note textarea */
+  textarea{
+    width:100%;
+    min-height: 150px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding: 14px 16px;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    line-height:1.6;
+    color: var(--ink);
+    outline:none;
+    resize: vertical;
+    background: #fcfffe;
+    transition: border-color .15s ease;
+  }
+  textarea:focus{ border-color: var(--teal); }
+  textarea::placeholder{ color:#b9c8c5; }
+
+  .hint{
+    font-size:12px;
+    color: var(--muted);
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  /* footer actions */
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:26px;
+  }
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:0.02em;
+    border-radius:999px;
+    padding:11px 22px;
+    cursor:pointer;
+    border:1.5px solid var(--line);
+    background:#fff;
+    color: var(--ink);
+    transition: all .12s ease;
+  }
+  .btn.primary{
+    background: var(--teal);
+    border-color: var(--teal);
+    color:#fff;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn.primary:hover{ background: var(--teal-deep); }
+
+  .footer-note{
+    text-align:center;
+    font-size:11.5px;
+    color: var(--muted);
+    margin-top:18px;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  @media (max-width:700px){
+    .idcard{ grid-template-columns: 1fr 1fr; }
+    .idcard label:last-child{ grid-column: 1 / -1; }
+  }
+
+  @media (max-width:560px){
+    .idcard{ grid-template-columns: 1fr; }
+    .idcard label:last-child{ grid-column: auto; }
+    .measure-grid{ grid-template-columns: 1fr; }
+    .scale-buttons{ flex-wrap:wrap; }
+    .scale-btn{ flex:1 1 30%; }
+    .stopwatch-item{ justify-content:flex-start; }
+    .sw-buttons{ width:100%; }
+    .sw-btn{ flex:1; text-align:center; }
+  }
+
+  @media (max-width:400px){
+    .monitor{ padding: 20px 16px 18px; }
+    .section-body{ padding: 16px 14px 18px; }
+    .section-desc{ display:none; }
+    .measure-item{ padding:8px 10px; gap:6px; }
+    .measure-item .m-name{ font-size:12.5px; }
+    .measure-item input[type="text"], .measure-item input[type="number"]{ width:50px; font-size:12.5px; }
+    .sw-label{ font-size:12.5px; }
+    .sw-readout{ font-size:12.5px; }
+  }
+
+  @media print{
+    body{ background:#fff; }
+    .actions{ display:none; }
+    .monitor{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section{ break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- MONITOR HEADER -->
+  <div class="monitor">
+    <div class="monitor-top">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div class="brand-name">ABLE · (주)에이블</div>
+          <div class="brand-sub">Digital Health Program</div>
+        </div>
+      </div>
+      <div class="status-chip"><span class="dot"></span>MEASURING</div>
+    </div>
+
+    <div class="title-row">
+      <div class="eyebrow">Personal Health Data Sheet</div>
+      <h1>(주)에이블 디지털 헬스<br><span>개인 건강 정보 리스트</span></h1>
+    </div>
+
+    <div class="ecg">
+      <svg viewBox="0 0 600 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          points="0,30 40,30 55,30 65,10 75,50 85,5 95,30 110,30 160,30 175,30 185,10 195,50 205,5 215,30 230,30
+                  300,30 340,30 355,30 365,10 375,50 385,5 395,30 410,30 460,30 475,30 485,10 495,50 505,5 515,30 530,30
+                  600,30 640,30 655,30 665,10 675,50 685,5 695,30 710,30 760,30 775,30 785,10 795,50 805,5 815,30 830,30
+                  900,30 940,30 955,30 965,10 975,50 985,5 995,30 1010,30 1060,30 1075,30 1085,10 1095,50 1105,5 1115,30 1130,30
+                  1200,30"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ID CARD -->
+  <div class="idcard">
+    <label><span class="cap">학교</span><input type="text" placeholder="학교명을 입력하세요"></label>
+    <label><span class="cap">학번</span><input type="text" placeholder="학번을 입력하세요"></label>
+    <label><span class="cap">이름</span><input type="text" placeholder="이름을 입력하세요"></label>
+  </div>
+
+  <!-- 1. 프롬프트 내용 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-title">프롬프트 내용</div>
+      <div class="section-desc">AI PROMPT LOG</div>
+    </div>
+    <div class="section-body">
+      <div class="prompt-row"><span class="prompt-num">1.</span><input type="text" placeholder="사용한 프롬프트를 입력하세요"></div>
+      <div class="prompt-row"><span class="prompt-num">2.</span><input type="text" placeholder="사용한 프롬프트를 입력하세요"></div>
+      <div class="prompt-row"><span class="prompt-num">3.</span><input type="text" placeholder="사용한 프롬프트를 입력하세요"></div>
+      <div class="prompt-row"><span class="prompt-num">4.</span><input type="text" placeholder="사용한 프롬프트를 입력하세요"></div>
+      <div class="prompt-row"><span class="prompt-num">5.</span><input type="text" placeholder="사용한 프롬프트를 입력하세요"></div>
+    </div>
+  </div>
+
+  <!-- 2. 개인 건강 정보 측정 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-title">개인 건강 정보 측정</div>
+      <div class="section-desc">VITALS &amp; ACTIVITY</div>
+    </div>
+    <div class="section-body">
+      <div class="measure-grid">
+        <div class="measure-group-label">신체 측정</div>
+        <div class="measure-item"><span class="m-name">혈압 측정</span><div class="m-input-wrap"><input type="text" placeholder="00"><span class="m-unit">~</span></div></div>
+        <div class="measure-item"><span class="m-name">취침 시간</span><div class="m-input-wrap"><input type="text" placeholder="00:00"></div></div>
+        <div class="measure-item"><span class="m-name">악력 측정</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">kg</span></div></div>
+        <div class="measure-item"><span class="m-name">기상 시간</span><div class="m-input-wrap"><input type="text" placeholder="00:00"></div></div>
+        <div class="measure-item"><span class="m-name">산소 포화도 측정</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">%</span></div></div>
+        <div class="measure-item"><span class="m-name">중간 기상 횟수</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">회</span></div></div>
+        <div class="measure-item"><span class="m-name">맥박 측정</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">bpm</span></div></div>
+        <div class="measure-stack">
+          <div class="measure-item"><span class="m-name">호흡유지력</span><div class="m-input-wrap"><input type="number" id="breathHoldInput" placeholder="0"><span class="m-unit">초</span></div></div>
+          <div class="stopwatch-item">
+            <span class="sw-label">⏱ 스톱워치</span>
+            <span class="sw-readout" id="swReadout">00:00.0</span>
+            <div class="sw-buttons">
+              <button type="button" class="sw-btn sw-start" id="swStart">시작</button>
+              <button type="button" class="sw-btn sw-reset" id="swReset">리셋</button>
+              <button type="button" class="sw-btn sw-apply" id="swApply">적용</button>
+            </div>
+          </div>
+        </div>
+        <div class="measure-item"><span class="m-name">민첩성(cm)</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">cm</span></div></div>
+        <div class="measure-item"><span class="m-name">물 섭취량</span><div class="m-input-wrap"><input type="number" placeholder="0" step="0.1"><span class="m-unit">L</span></div></div>
+        <div class="measure-item"><span class="m-name">민첩성(갯수)</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">개</span></div></div>
+        <div class="measure-item"><span class="m-name">하루 걸음 수</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">보</span></div></div>
+        <div class="measure-item"><span class="m-name">균형감각 테스트</span><div class="m-input-wrap"><input type="number" placeholder="0"><span class="m-unit">초</span></div></div>
+        <div class="measure-item"><span class="m-name">스마트폰 사용시간</span><div class="m-input-wrap"><input type="text" placeholder="0시간"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 자가 진단 테스트 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-title">자가 진단 테스트 내용</div>
+      <div class="section-desc">SELF CHECK</div>
+    </div>
+    <div class="section-body">
+      <div class="scale-block">
+        <div class="scale-top"><span class="scale-name">스트레스 체감</span><span class="scale-range">적음 1 — 5 많음</span></div>
+        <div class="scale-buttons" data-scale></div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-top"><span class="scale-name">기분 상태</span><span class="scale-range">나쁨 1 — 5 좋음</span></div>
+        <div class="scale-buttons" data-scale></div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-top"><span class="scale-name">컨디션</span><span class="scale-range">나쁨 1 — 5 좋음</span></div>
+        <div class="scale-buttons" data-scale></div>
+      </div>
+      <div class="scale-block">
+        <div class="scale-top"><span class="scale-name">집중 지속 시간</span></div>
+        <div class="time-inline">
+          <input type="number" placeholder="0" step="0.5">
+          <span class="m-unit">시간</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 생성형 AI를 활용한 건강 관리법 -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div class="section-title">생성형 AI를 활용한 건강 관리법</div>
+      <div class="section-desc">AI HEALTH PLAN</div>
+    </div>
+    <div class="section-body">
+      <textarea placeholder="측정한 나의 건강 데이터를 바탕으로, 생성형 AI에게 어떤 건강 관리법을 추천받았는지 정리해서 적어보세요."></textarea>
+      <div class="hint">💡 위에서 입력한 개인 건강 정보와 자가 진단 결과를 AI에게 알려주고, 나에게 맞는 건강 관리 방법을 물어보세요.</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="capturePage()" id="captureBtn">캡처하기</button>
+    <button class="btn primary" onclick="resetAll()">초기화</button>
+  </div>
+  <div class="footer-note">(주)에이블 · DIGITAL HEALTH PROGRAM</div>
+</div>
+
+<script>
+  // build 1-5 scale buttons
+  document.querySelectorAll('[data-scale]').forEach(function(container){
+    for(var i=1;i<=5;i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'scale-btn';
+      b.textContent = i;
+      b.addEventListener('click', function(){
+        var siblings = this.parentElement.querySelectorAll('.scale-btn');
+        siblings.forEach(function(s){ s.classList.remove('active'); });
+        this.classList.add('active');
+      });
+      container.appendChild(b);
+    }
+  });
+
+  // stopwatch for 호흡유지력
+  (function(){
+    var readout = document.getElementById('swReadout');
+    var startBtn = document.getElementById('swStart');
+    var resetBtn = document.getElementById('swReset');
+    var applyBtn = document.getElementById('swApply');
+    var breathInput = document.getElementById('breathHoldInput');
+
+    var running = false;
+    var startTime = 0;
+    var elapsed = 0;
+    var timerId = null;
+
+    function format(ms){
+      var totalSec = ms/1000;
+      var m = Math.floor(totalSec/60);
+      var s = Math.floor(totalSec%60);
+      var tenth = Math.floor((ms%1000)/100);
+      return (m<10?'0':'')+m+':'+(s<10?'0':'')+s+'.'+tenth;
+    }
+
+    function tick(){
+      readout.textContent = format(Date.now()-startTime+elapsed);
+      timerId = requestAnimationFrame(tick);
+    }
+
+    startBtn.addEventListener('click', function(){
+      if(!running){
+        running = true;
+        startTime = Date.now();
+        startBtn.textContent = '정지';
+        startBtn.classList.add('running');
+        tick();
+      } else {
+        running = false;
+        elapsed += Date.now()-startTime;
+        startBtn.textContent = '시작';
+        startBtn.classList.remove('running');
+        cancelAnimationFrame(timerId);
+      }
+    });
+
+    resetBtn.addEventListener('click', function(){
+      running = false;
+      elapsed = 0;
+      startTime = 0;
+      cancelAnimationFrame(timerId);
+      startBtn.textContent = '시작';
+      startBtn.classList.remove('running');
+      readout.textContent = '00:00.0';
+    });
+
+    applyBtn.addEventListener('click', function(){
+      var currentMs = running ? (Date.now()-startTime+elapsed) : elapsed;
+      breathInput.value = Math.round(currentMs/1000);
+    });
+  })();
+
+  function resetAll(){
+    if(!confirm('입력한 모든 내용을 초기화할까요?')) return;
+    document.querySelectorAll('input[type="text"], input[type="number"]').forEach(function(el){ el.value=''; });
+    document.querySelectorAll('textarea').forEach(function(el){ el.value=''; });
+    document.querySelectorAll('.scale-btn.active').forEach(function(el){ el.classList.remove('active'); });
+    document.getElementById('swReset').click();
+  }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  function capturePage(){
+    var actions = document.querySelector('.actions');
+    var btn = document.getElementById('captureBtn');
+    var originalLabel = btn.textContent;
+    btn.textContent = '캡처 중...';
+    actions.style.visibility = 'hidden';
+
+    html2canvas(document.querySelector('.page'), {
+      backgroundColor: '#eef5f3',
+      scale: 2,
+      useCORS: true
+    }).then(function(canvas){
+      actions.style.visibility = 'visible';
+      btn.textContent = originalLabel;
+
+      var now = new Date();
+      var stamp = now.getFullYear() + '' + String(now.getMonth()+1).padStart(2,'0') + '' + String(now.getDate()).padStart(2,'0');
+      var link = document.createElement('a');
+      link.download = '디지털헬스_건강정보_' + stamp + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }).catch(function(err){
+      actions.style.visibility = 'visible';
+      btn.textContent = originalLabel;
+      alert('캡처 중 문제가 발생했어요. 다시 시도해주세요.');
+      console.error(err);
+    });
+  }
+</script>
+</body>
+</html>
